@@ -158,7 +158,7 @@ var Demo = (function () {
     var top = document.createElement("header");
     top.className = "bar";
     var main = document.createElement("main");
-    main.className = "page";
+    main.className = "page intro";
     main.innerHTML = '<div id="head"></div><div id="app"></div><p class="foot" id="foot"></p><nav id="next"></nav>';
     document.body.append(top, main);
 
@@ -208,6 +208,11 @@ var Demo = (function () {
     window.addEventListener("scroll", function () { tip.hidden = true; }, { passive: true });
 
     renderPage();
+
+    /* La animación de entrada no se repite al filtrar o cambiar de pestaña */
+    function endIntro() { main.classList.remove("intro"); }
+    setTimeout(endIntro, 1000);
+    ["click", "change"].forEach(function (type) { document.addEventListener(type, endIntro, { capture: true, once: true }); });
   }
 
   return {
