@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ofertas comerciales — René Dávila</title>
+<meta name="description" content="Demo interactiva de una app de seguimiento de ofertas comerciales con datos ficticios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = Demo, t = D.t, esc = D.esc, money = D.money;
+  function L(a) { return t(a[0], a[1]); } // textos guardados como [español, inglés]
+  function icon(path, size, w) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
+  }
+  var I = {
+    back: '<path d="M15 4 7 12l8 8"/>', doc: '<path d="M5 2h10l4 4v16H5zM15 2v4h4M8 10h8M8 14h8M8 18h8"/>', list: '<path d="M9 5h12M9 12h12M9 19h12M3 5h2M3 12h2M3 19h2"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6h5"/>', go: '<circle cx="12" cy="12" r="10"/><path d="m10 7.5 4.5 4.5-4.5 4.5"/>', ok: '<circle cx="12" cy="12" r="10.5"/><path d="m7 12 3.5 3.5L17 8.5"/>',
+    bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4"/>',
+    clip: '<path d="M8 7v10a4 4 0 0 0 8 0V6a3 3 0 0 0-6 0v10a1.5 1.5 0 0 0 3 0V8"/>'
+  };
+
+  /* ---------- Datos ficticios ---------- */
+  var SEG = [["Empresas", "Enterprise"], ["Gobierno", "Government"]], TERR = [["Norte", "North"], ["Centro", "Central"], ["Sur", "South"]];
+  var TYPE = [["Alta - Tasa", "New - Rate"], ["Alta - Comisiones", "New - Fees"], ["Alta - Tasa y Comisiones", "New - Rate and Fees"]];
+  var STEPS = [["Creada", "Created"], ["En Revisión", "In Review"], ["Pendiente", "Pending"], ["En Implementación", "In Implementation"], ["Finalizada", "Completed"]];
+  var ST = [2, 3, 4]; // etapas que aparecen como estatus en la lista
+  var TEAMS = [["Equipo Legal", "Legal Team"], ["Validación Documental", "Document Review"], ["Configuración de Tasas", "Rate Configuration"], ["Configuración de Comisiones", "Fee Configuration"]];
+  /* teams: 0 pendiente · 1 procesado · -1 no aplica. left: días para que venza, contados desde hoy */
+  var offers = [
+    { id: 128, client: "Secretaría Demo de Agricultura", seg: 1, ter: 1, type: 1, st: 3, inc: 1480000, sub: 112500, by: "Ana Ejemplo", sec: ["Administración pública", "Public administration"], line: ["Gobierno estatal", "State government"], d: "22/12/2026 18:33", teams: [1, 0, -1, 0], left: 84 },
+    { id: 127, client: "Municipio Ejemplo", seg: 1, ter: 1, type: 2, st: 3, inc: 640000, sub: 58200, by: "Luis Muestra", sec: ["Administración pública", "Public administration"], line: ["Gobierno municipal", "Municipal government"], d: "21/12/2026 12:10", teams: [1, 1, 0, 0], left: 47 },
+    { id: 126, client: "Municipio Modelo del Valle", seg: 1, ter: 1, type: 0, st: 2, inc: 385000, sub: 29600, by: "Elena Inventada", sec: ["Administración pública", "Public administration"], line: ["Gobierno municipal", "Municipal government"], d: "18/12/2026 09:45", teams: [0, 0, 0, -1], left: 12 },
+    { id: 125, client: "Textiles Prueba SA", seg: 0, ter: 0, type: 2, st: 3, inc: 920000, sub: 71400, by: "Ana Ejemplo", sec: ["Manufactura", "Manufacturing"], line: ["Textil", "Textiles"], d: "17/12/2026 16:02", teams: [0, 0, 0, 0], left: 65 },
+    { id: 124, client: "Colegio Simulado de Ciencias", seg: 1, ter: 1, type: 1, st: 4, inc: 510000, sub: 33800, by: "Luis Muestra", sec: ["Educación", "Education"], line: ["Educación media", "High school education"], d: "15/12/2026 11:27", teams: [1, 1, -1, 1], left: 6 },
+    { id: 123, client: "Instituto Tecnológico Ficticio", seg: 1, ter: 2, type: 0, st: 2, inc: 275000, sub: 24100, by: "Elena Inventada", sec: ["Educación", "Education"], line: ["Educación superior", "Higher education"], d: "14/12/2026 13:50", teams: [0, 0, 0, -1], left: 90 },
+    { id: 122, client: "Logística Muestra SA", seg: 0, ter: 0, type: 1, st: 2, inc: 1130000, sub: 96700, by: "Ana Ejemplo", sec: ["Transporte", "Transportation"], line: ["Carga terrestre", "Freight"], d: "11/12/2026 10:08", teams: [0, 0, -1, 0], left: 118 },
+    { id: 121, client: "Servicios de Salud Demo", seg: 1, ter: 2, type: 2, st: 4, inc: 1750000, sub: 140300, by: "Luis Muestra", sec: ["Salud", "Health care"], line: ["Salud pública", "Public health"], d: "09/12/2026 17:36", teams: [1, 1, 1, 1], left: 21 }
+  ];
+
+  /* ---------- Estado ---------- */
+  var f = { st: -1, seg: -1, ter: -1 }, pending = false, open = null, attached = false;
+
+  function ends(o) {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); };
+    d.setDate(d.getDate() + o.left);
+    return p(d.getDate()) + "/" + p(d.getMonth() + 1) + "/" + d.getFullYear();
+  }
+  function due() { return offers.filter(function (o) { return o.left <= 30; }).sort(function (a, b) { return a.left - b.left; }); }
+  function alerts() {
+    D.dialog(t("Ofertas por vencer", "Offers about to expire"), "<p>" + t("Simula los recordatorios que Power Automate envía al responsable conforme se acerca el vencimiento.", "Simulates the reminders Power Automate sends to the owner as the expiration date approaches.") + '</p><div class="due">' + due().map(function (o) {
+      return '<button data-open="' + o.id + '"><b>#' + o.id + " " + esc(o.client) + "</b><span" + (o.left <= 7 ? ' class="hot"' : "") + ">" + t("Vence en ", "Expires in ") + o.left + t(" días", " days") + " · " + ends(o) + "</span><small>" + t("Recordatorio enviado a ", "Reminder sent to ") + esc(o.by) + "</small></button>";
+    }).join("") + '</div><div class="end"><button class="solid" data-close>' + t("Cerrar", "Close") + "</button></div>");
+  }
+  function tag(o) { return '<span class="tag2 ' + ["", "blue", "done"][o.st - 2] + '">' + L(STEPS[o.st]) + "</span>"; }
+  function rows() {
+    var l = offers.filter(function (o) { return (!pending || o.st === 2) && (f.st < 0 || o.st === ST[f.st]) && (f.seg < 0 || o.seg === f.seg) && (f.ter < 0 || o.ter === f.ter); });
+    return l.length ? l.map(function (o) {
+      return '<tr data-open="' + o.id + '" style="cursor:pointer"><td>' + o.id + '</td><td class="name">' + esc(o.client) + "</td><td>" + L(SEG[o.seg]) + "</td><td>" + L(TERR[o.ter]).toUpperCase() + "</td><td>" + tag(o) +
+        '</td><td><button class="go" aria-label="' + t("Abrir oferta ", "Open offer ") + o.id + '">' + icon(I.go, 20) + "</button></td></tr>";
+    }).join("") : '<tr><td colspan="6" class="none">' + t("No hay ofertas con estos filtros.", "No offers match these filters.") + "</td></tr>";
+  }
+
+  /* ---------- Pantalla 1: solicitudes ---------- */
+  function list() {
+    var every = t("Seleccionar Todos", "Select All");
+    return '<div class="stage ofe"><div class="ofe-top"><a class="ring" href="' + D.home() + '" aria-label="' + t("Volver al portafolio", "Back to portfolio") + '">' + icon(I.back, 24, 2.6) + '</a><button class="icon-btn" data-help>' + icon(I.doc, 28) + "Manual</button><button class=\"icon-btn bell\" data-alerts>" + icon(I.bell, 28) + t("Avisos", "Alerts") + "<i>" + due().length + "</i></button><h2>" + t("Solicitudes Ofertas Especiales", "Special Offer Requests") + '</h2><button class="solid" data-new>' + t("Nueva Oferta", "New Offer") + "</button></div>" +
+      '<div class="ofe-f"><button class="pick" data-pend="0" aria-pressed="' + !pending + '">' + icon(I.list, 16, 2) + t("Histórico", "History") + '</button><button class="pick" data-pend="1" aria-pressed="' + pending + '">' + icon(I.clock, 16, 2) + t("Pendientes", "Pending") + "</button>" +
+      D.select("st", t("Estatus", "Status"), [every].concat(ST.map(function (s) { return L(STEPS[s]); })), f.st) + D.select("seg", t("Segmento", "Segment"), [every].concat(SEG.map(L)), f.seg) + D.select("ter", t("Territorio", "Territory"), [every].concat(TERR.map(L)), f.ter) +
+      '</div><div class="sheet ofe-t scroll"><table><thead><tr>' + ["ID", t("Razón Social", "Legal Name"), t("Segmento", "Segment"), t("Territorio", "Territory"), t("Estatus", "Status"), '<span aria-label="' + t("Abrir", "Open") + '"></span>'].map(function (h) { return '<th scope="col">' + h + "</th>"; }).join("") + '</tr></thead><tbody id="rows">' + rows() + "</tbody></table></div></div>";
+  }
+
+  /* ---------- Pantalla 2: detalle de la oferta ---------- */
+  function facts(l) { return '<dl class="facts">' + l.map(function (x) { return "<dt>" + x[0] + ":</dt><dd" + (x[2] ? ' class="hot"' : "") + ">" + esc(x[1]) + "</dd>"; }).join("") + "</dl>"; }
+  function summary(o) {
+    return facts([[t("Ingreso Captación Anual", "Annual Deposit Income"), money(o.inc)], [t("Subsidio Total Anual", "Total Annual Subsidy"), money(o.sub)], [t("Contribución Anual", "Annual Contribution"), money(o.inc - o.sub)], [t("Razón Ingreso Subsidio", "Subsidy to Income Ratio"), D.pct(o.sub, o.inc, 1), true]]);
+  }
+  function upload() {
+    return '<div class="warn"><b>' + t("Acción requerida:", "Action required:") + "</b> " + t("sube el documento firmado para continuar.", "upload the signed document to continue.") + '</div><div class="todo"><button class="drop" data-attach>' + icon(I.clip, 26) + (attached ? "✓ " + t("Oferta_firmada_demo.pdf", "Signed_offer_demo.pdf") : t("Adjuntar documento de ejemplo", "Attach sample document")) + "</button><div><ol><li><b>" + t("Genera el PDF", "Generate the PDF") + "</b><br>" + t("con el botón Detalle.", "with the Details button.") + "</li><li><b>" + t("Recaba la firma", "Get the signature") + "</b><br>" + t("del cliente.", "from the client.") + "</li><li><b>" + t("Sube el documento firmado", "Upload the signed document") + '</b></li></ol><button class="solid" data-send ' + (attached ? "" : "disabled") + ">" + t("Enviar documento", "Send document") + "</button></div></div>";
+  }
+  function teams(o) {
+    return '<div class="team h"><span>' + t("Equipo", "Team") + "</span><span>" + t("Requerido", "Required") + "</span><span>" + t("Estatus", "Status") + "</span></div>" + TEAMS.map(function (x, i) {
+      var s = o.teams[i];
+      return '<div class="team r' + (s < 0 ? " off" : "") + '"><span>' + L(x) + '</span><span><span class="req' + (s < 0 ? " off2" : "") + '">' + (s < 0 ? t("NO APLICA", "N/A") : t("REQUERIDO", "REQUIRED")) + "</span></span><span>" +
+        (s < 0 ? "N/A" : s ? '<span class="tag2 blue" style="min-width:0">' + t("Procesado", "Processed") + "</span>" : '<button data-team="' + i + '" title="' + t("Marcar como procesado", "Mark as processed") + '">' + t("Pendiente", "Pending") + "</button>") + "</span></div>";
+    }).join("") + '<div class="doc"><b>' + t("Documento firmado", "Signed document") + ':</b><span class="file">' + t("OfertaEspecial_", "SpecialOffer_") + o.id + t("_firmada.pdf", "_signed.pdf") + "</span></div>";
+  }
+  function detail(o) {
+    return '<div class="stage ofe ofe-d"><div class="ofe-top"><button class="ring" data-back aria-label="' + t("Volver a la lista", "Back to list") + '">' + icon(I.back, 24, 2.6) + "</button><h2>" + t("Oferta Especial", "Special Offer") + " #" + o.id + '</h2><button class="solid" data-info>' + t("Detalle", "Details") + '</button></div><ol class="flow">' + STEPS.map(function (s, i) {
+      return '<li class="' + (i <= o.st ? "on" : "") + '"' + (i === o.st ? ' aria-current="step"' : "") + ">" + L(s) + icon(I.ok, 30, 1.7) + "</li>";
+    }).join("") + '</ol><div class="sheet ofe-c"><section><h3>' + t("Información general", "General information") + "</h3>" +
+      facts([[t("Folio Único", "Unique ID"), "DEMO-" + o.id], [t("Tipo Oferta", "Offer Type"), L(TYPE[o.type])], [t("Fecha de solicitud", "Request date"), o.d], [t("Vigencia", "Valid until"), ends(o) + " (" + o.left + t(" días)", " days)")], [t("Nombre del socio", "Partner name"), o.by], [t("No. Empleado", "Employee No."), "000000"], [t("Segmento", "Segment"), L(SEG[o.seg])], [t("Territorio", "Territory"), L(TERR[o.ter]).toUpperCase()], [t("Sector", "Sector"), L(o.sec).toUpperCase()], [t("Giro", "Industry"), L(o.line).toUpperCase()], [t("ID Cliente", "Client ID"), "CLI-DEMO-" + o.id], [t("Nombre Cliente", "Client Name"), o.client.toUpperCase()]]) +
+      "</section><section><h3>" + t("Resumen", "Summary") + '</h3><div class="soft">' + summary(o) + "</div><h3>" + t("Implementación", "Implementation") + '</h3><div class="soft">' + (o.st === 2 ? upload() : teams(o)) + "</div></section></div></div>";
+  }
+
+  function render(el) { el.innerHTML = open ? detail(open) : list(); }
+  function redraw(focus) { render(document.getElementById("app")); var x = focus && document.querySelector(focus); if (x) x.focus({ preventScroll: true }); }
+  function newForm() {
+    function pick(name, label, l) { return "<label>" + label + '<select class="field" name="' + name + '">' + l.map(function (x, i) { return '<option value="' + i + '">' + L(x) + "</option>"; }).join("") + "</select></label>"; }
+    D.dialog(t("Nueva Oferta", "New Offer"), '<form class="form" id="new"><label class="full">' + t("Razón social (inventada)", "Legal name (made up)") + '<input class="field" name="client" required maxlength="50"></label>' + pick("type", t("Tipo de oferta", "Offer type"), TYPE) + pick("seg", t("Segmento", "Segment"), SEG) + pick("ter", t("Territorio", "Territory"), TERR) + "<label>" + t("Ingreso anual", "Annual income") + '<input class="field" name="inc" type="number" min="1" max="99999999" value="500000" required></label><label>' + t("Subsidio anual", "Annual subsidy") + '<input class="field" name="sub" type="number" min="0" max="99999999" value="40000" required></label><div class="end full"><button type="button" class="ghost" data-close>' + t("Cancelar", "Cancel") + '</button><button class="solid">' + t("Crear oferta", "Create offer") + "</button></div></form>");
+  }
+
+  D.start({
+    title: function () { return t("Ofertas comerciales", "Commercial Offers"); },
+    subtitle: function () { return t("Solicitud, autorización e implementación de ofertas", "Offer requests, approval and implementation"); },
+    foot: function () { return t("Recreación web de una aplicación hecha en Power Apps, Power Automate y Dataverse. Las personas, clientes, montos y ofertas son inventados. Los cambios desaparecen al recargar.", "Web recreation of an app built with Power Apps, Power Automate and Dataverse. People, clients, amounts and offers are made up. Changes disappear on reload."); },
+    render: render
+  });
+
+  document.addEventListener("click", function (e) {
+    function hit(s) { return e.target.closest("[data-" + s + "]"); }
+    var x;
+    if ((x = hit("open"))) { open = offers.find(function (o) { return o.id === +x.dataset.open; }); attached = false; if (x.closest("dialog")) D.close(); redraw("[data-back]"); scrollTo(0, 0); }
+    else if (hit("back")) { var id = open.id; open = null; redraw('[data-open="' + id + '"] .go'); }
+    else if ((x = hit("pend"))) { pending = x.dataset.pend === "1"; redraw('[data-pend="' + x.dataset.pend + '"]'); }
+    else if (hit("new")) newForm();
+    else if (hit("alerts")) alerts();
+    else if (hit("help")) D.dialog("Manual", "<ul><li>" + t("Abre una oferta pendiente, adjunta el documento de ejemplo y envíalo.", "Open a pending offer, attach the sample document and send it.") + "</li><li>" + t("En implementación, haz clic en “Pendiente” para marcar el avance de cada equipo.", "During implementation, click “Pending” to mark each team's progress.") + "</li><li>" + t("Cuando todos terminan, la oferta pasa a Finalizada.", "When every team is done, the offer moves to Completed.") + '</li></ul><div class="end"><button class="solid" data-close>' + t("Entendido", "Got it") + "</button></div>");
+    else if (hit("info")) D.dialog(t("Detalle de la oferta #", "Details of offer #") + open.id, "<p><b>" + esc(open.client) + "</b><br>" + L(TYPE[open.type]) + "</p><br>" + summary(open) + '<div class="end"><button class="solid" data-close>' + t("Cerrar", "Close") + "</button></div>");
+    else if (hit("attach")) { attached = true; redraw("[data-send]"); }
+    else if (hit("send")) { open.st = 3; redraw("[data-team]"); }
+    else if ((x = hit("team"))) { open.teams[+x.dataset.team] = 1; if (open.teams.indexOf(0) < 0) open.st = 4; redraw(open.st === 4 ? "[data-back]" : "[data-team]"); }
+  });
+  document.addEventListener("change", function (e) { var id = e.target.dataset.filter; if (id) { f[id] = +e.target.value; document.getElementById("rows").innerHTML = rows(); } });
+  document.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = new FormData(e.target), name = String(d.get("client")).trim(), type = +d.get("type");
+    if (!name) return;
+    var p = function (n) { return String(n).padStart(2, "0"); }, n = new Date();
+    open = { id: offers[0].id + 1, client: name, seg: +d.get("seg"), ter: +d.get("ter"), type: type, st: 2, inc: +d.get("inc"), sub: +d.get("sub"), by: "Ana Ejemplo", sec: ["Por definir", "To be defined"], line: ["Por definir", "To be defined"], d: p(n.getDate()) + "/" + p(n.getMonth() + 1) + "/" + n.getFullYear() + " " + p(n.getHours()) + ":" + p(n.getMinutes()), teams: [0, 0, type === 1 ? -1 : 0, type === 0 ? -1 : 0], left: 180 };
+    offers.unshift(open); attached = false; D.close(); redraw("[data-back]"); scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>

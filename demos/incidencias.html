@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de incidencias — René Dávila</title>
+<meta name="description" content="Demo interactiva de una plataforma de gestión de incidencias con datos ficticios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = Demo, t = D.t, esc = D.esc;
+  function L(a) { return t(a[0], a[1]); } // textos guardados como [español, inglés]
+  function icon(path, size, w) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + "</svg>";
+  }
+  var I = {
+    home: '<path d="M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5"/>', plus: '<path d="M12 3v18M3 12h18"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5h.01"/>',
+    search: '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>', go: '<circle cx="12" cy="12" r="10"/><path d="M7.5 12h9M13 8.5l3.5 3.5-3.5 3.5"/>',
+    clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 1.5M3 6l3-3M21 6l-3-3"/>', agent: '<circle cx="12" cy="9" r="5"/><path d="M5 10V8a7 7 0 0 1 14 0v2M4 21c1-4 4-6 8-6s7 2 8 6M19 11c0 2-2 3-4 3"/>',
+    back: '<path d="M15 4 7 12l8 8"/>', ok: '<circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3 6-6.5"/>', check: '<path d="m3 13 6 6L21 5"/>',
+    lock: '<rect x="5" y="10" width="14" height="11" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 7.5-2M12 14v3"/>', share: '<path d="M14 4l7 6-7 6v-4c-5 0-8 1-10 5 0-6 4-9 10-9zM3 10v11h15v-3"/>',
+    folder: '<path d="M3 6h6l2 2h10v11H3z"/>', bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>', clip: '<path d="M8 7v10a4 4 0 0 0 8 0V6a3 3 0 0 0-6 0v10a1.5 1.5 0 0 0 3 0V8"/>',
+    warn: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>', logo: '<path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 7l5 3v5l-5 3-5-3v-5z"/>'
+  };
+
+  /* ---------- Datos ficticios ---------- */
+  var AREAS = [
+    { n: ["Sistemas internos", "Internal systems"], r: "Carla Prueba", c: [["Validación de documentos", "Document review"], ["Expedientes", "Client files"]] },
+    { n: ["Negocios de comisión", "Fee business"], r: "Sofía Modelo", c: [["Transferencias", "Transfers"], ["Nómina", "Payroll"]] },
+    { n: ["Canales", "Channels"], r: "Diego Ficticio", c: [["Canales digitales", "Digital channels"], ["Terminales", "Terminals"]] },
+    { n: ["Sistema central", "Core system"], r: "Raúl Simulado", c: [["Cuentas", "Accounts"], ["Usuarios", "Users"]] }
+  ];
+  var STATUS = [["Sin Resolver", "Unresolved"], ["En Proceso", "In Progress"], ["Atendido", "Resolved"]], ST_CLASS = ["red", "", "done"];
+  var PRIO = [["Alta", "High"], ["Media", "Medium"], ["Baja", "Low"]], SEG = [["Empresas", "Enterprise"], ["Gobierno", "Government"]];
+  var TERR = [["Norte", "North"], ["Centro", "Central"], ["Sur", "South"]], YN = [["Sí", "Yes"], ["No", "No"]];
+  /* a: área · c: categoría · st: estatus · k: cuenta en el sistema central (0 sí, 1 no) · m: incidencia masiva */
+  var items = [
+    { id: 1208, a: 0, c: 1, type: ["Consulta de expediente", "Client file query"], sub: ["Documento no visible", "Document not visible"], seg: 0, ter: 1, k: 0, pr: 2, st: 2, d: 0, by: "Ana Ejemplo", client: "Textiles Prueba SA", p: ["No se visualiza el acta en el expediente del cliente. ¿Pueden validar si se cargó correctamente?", "The deed is not visible in the client file. Can you check whether it was uploaded correctly?"], f: ["Acta_demo"], chat: [[1, ["El documento ya está disponible. Por favor, valida.", "The document is now available. Please check."]]] },
+    { id: 1207, a: 1, c: 0, type: ["Incidencias operativas", "Operational incidents"], sub: ["Envíos no liquidados", "Unsettled transfers"], seg: 0, ter: 0, k: 0, pr: 0, st: 0, d: 0, by: "Luis Muestra", client: "Comercial Ficticia del Norte SA", p: ["Solicito apoyo: hoy se enviaron dos transferencias y el comprobante muestra un error de cuenta inexistente. Una de ellas sí generó el cargo y aún no vemos la devolución.", "Requesting support: two transfers were sent today and the receipt shows a non-existent account error. One of them was charged and we do not see the refund yet."], f: ["Comprobante_demo_1", "Comprobante_demo_2"], chat: [[1, ["Buen día.\nLos recursos se devolvieron por una intermitencia. ¿Puedes validarlo con el cliente, por favor?", "Good morning.\nThe funds were returned due to an intermittent failure. Could you confirm with the client, please?"]]] },
+    { id: 1206, a: 2, c: 0, type: ["Movimientos", "Transactions"], sub: ["Consulta sin resultados", "Query returns no results"], seg: 1, ter: 2, k: 0, pr: 0, st: 0, d: 0, by: "Elena Inventada", client: "Municipio Ejemplo", m: true, p: ["La consulta de movimientos no muestra resultados desde esta mañana. Varios clientes reportan lo mismo.", "The transactions query has shown no results since this morning. Several clients report the same issue."], f: ["Pantalla_demo"], chat: [] },
+    { id: 1205, a: 2, c: 0, type: ["Traspasos y transferencias", "Internal and external transfers"], sub: ["Límite de operación", "Transaction limit"], seg: 1, ter: 1, k: 0, pr: 0, st: 0, d: 1, by: "Ana Ejemplo", client: "Instituto Modelo", m: true, p: ["El portal rechaza traspasos por debajo del límite autorizado.", "The portal rejects transfers below the authorized limit."], f: [], chat: [] },
+    { id: 1204, a: 3, c: 0, type: ["Cuenta", "Account"], sub: ["Actualización de datos", "Data update"], seg: 0, ter: 0, k: 0, pr: 0, st: 1, d: 1, by: "Luis Muestra", client: "Logística Muestra SA", p: ["Se requiere actualizar la razón social en la cuenta del cliente.", "The legal name on the client's account needs to be updated."], f: ["Solicitud_demo"], chat: [[1, ["Estamos revisando la solicitud.", "We are reviewing the request."]], [0, ["Gracias, quedo al pendiente.", "Thank you, I will wait for your update."]]] },
+    { id: 1201, a: 1, c: 1, type: ["Dispersión", "Payroll run"], sub: ["Archivo rechazado", "File rejected"], seg: 1, ter: 2, k: 1, pr: 1, st: 1, d: 4, by: "Elena Inventada", client: "Secretaría Demo", p: ["El archivo de nómina se rechaza por el formato de tres registros.", "The payroll file is rejected because of the format of three records."], f: ["Layout_demo"], chat: [], dev: true },
+    { id: 1196, a: 2, c: 1, type: ["Falla de equipo", "Device failure"], sub: ["Sin conexión", "No connection"], seg: 0, ter: 1, k: 1, pr: 1, st: 2, d: 6, by: "Ana Ejemplo", client: "Grupo Alameda Demo", p: ["Una terminal no enciende en la sucursal principal.", "A terminal does not turn on at the main branch."], f: [], chat: [[1, ["Equipo reemplazado.", "Device replaced."]]] },
+    { id: 1188, a: 3, c: 1, type: ["Alta de usuario", "New user"], sub: ["Permisos", "Permissions"], seg: 1, ter: 0, k: 0, pr: 2, st: 0, d: 12, by: "Luis Muestra", client: "Colegio Simulado", p: ["Alta de dos usuarios con permiso de consulta.", "Set up two users with read-only access."], f: ["Formato_demo"], chat: [] }
+  ];
+  var TODAY = new Date(2027, 0, 4), nextId = 1209;
+
+  /* ---------- Estado ---------- */
+  var blank = function () { return { a: -1, st: -1, pr: -1, seg: -1, ter: -1, k: -1 }; };
+  var f = blank(), q = "", mass = false, all = false, open = null, bell = false;
+  function date(d, time) { return new Date(+TODAY - d * 864e5).toLocaleDateString(D.locale(), { day: "2-digit", month: "2-digit", year: "numeric" }) + " " + time; }
+  function visible() {
+    return items.filter(function (i) {
+      return Object.keys(f).every(function (k) { return f[k] < 0 || i[k] === f[k]; }) && (!mass || i.m) && (all || q || i.d <= 7) && String(i.id).indexOf(q) >= 0;
+    });
+  }
+
+  /* ---------- Pantalla 1: lista ---------- */
+  function rows() {
+    var l = visible();
+    return l.length ? l.map(function (i) {
+      var a = AREAS[i.a];
+      return '<button class="inc-row" data-open="' + i.id + '"><span class="c1 r1"><b>' + i.id + '</b></span>' +
+        (i.st ? '<span class="c1 r3 agent' + (i.st === 1 ? " red" : "") + '">' + icon(I.agent, 24) + "</span>" : "") +
+        '<span class="c2 r1"><b>' + L(a.n) + '</b></span><span class="c2 r2">' + L(a.c[i.c]) + '</span><span class="c2 r3">' + esc(L(i.type)) +
+        '</span><span class="c3 r1"><b>' + L(SEG[i.seg]) + '</b></span><span class="c3 r3">' + i.by + '</span><span class="c4 r1">' + L(PRIO[i.pr]) +
+        '</span><span class="c5 r1 mid tagcell"><span class="tag2 ' + ST_CLASS[i.st] + '">' + L(STATUS[i.st]) + '</span></span><span class="c5 r2 mid">' + icon(I.go, 21) +
+        '</span><span class="c5 r3 mid days">' + icon(I.clock, 20) + i.d + " " + (i.d === 1 ? t("día", "day") : t("días", "days")) + "</span></button>";
+    }).join("") : '<p class="none">' + t("No hay folios con estos filtros.", "No cases match these filters.") + "</p>";
+  }
+  function list() {
+    var every = t("Seleccionar Todos", "Select All");
+    function sel(id, name, opts) { return D.select(id, name + ":", [every].concat(opts.map(L)), f[id]); }
+    return '<div class="stage inc"><div class="sheet inc-side"><button class="mass" data-mass aria-pressed="' + mass + '">' + icon(I.warn, 20, 2) + t("Incidencias Masivas", "Mass Incidents") + "</button>" +
+      sel("a", t("Área", "Area"), AREAS.map(function (x) { return x.n; })) + sel("st", t("Estatus", "Status"), STATUS) + sel("pr", t("Prioridad", "Priority"), PRIO) +
+      sel("seg", t("Segmento", "Segment"), SEG) + sel("ter", t("Territorio", "Territory"), TERR) + sel("k", t("Cuenta en sistema central", "Core system account"), YN) +
+      '<div class="logo">' + '<span style="color:var(--p)">' + icon(I.logo, 46, 1.3) + '</span><span class="brand">' + t("Empresa Demo", "Demo Company") + '</span></div></div><div class="sheet inc-main"><div class="inc-bar">' +
+      '<button class="icon-btn" data-lobby>' + icon(I.home, 30) + 'Lobby</button><button class="icon-btn" data-new>' + icon(I.plus, 30) + t("Nuevo Folio", "New Case") + '</button><button class="icon-btn" data-help>' + icon(I.help, 30) + "Manual</button>" +
+      '<label class="find">' + icon(I.search, 22, 2.4) + '<input id="q" inputmode="numeric" value="' + esc(q) + '" aria-label="' + t("Busca por número de folio", "Search by case number") + '" placeholder="' + t("Busca por número de folio", "Search by case number") + '"></label>' +
+      '<button class="switch" role="switch" data-all aria-checked="' + all + '"><i></i>' + t("Todos los folios", "All cases") + '</button></div><div class="inc-rows" id="rows">' + rows() + "</div></div></div>";
+  }
+
+  /* ---------- Pantalla 2: detalle del folio ---------- */
+  function facts(l) { return '<dl class="facts">' + l.map(function (x) { return "<dt>" + x[0] + " :</dt><dd>" + esc(x[1]) + "</dd>"; }).join("") + "</dl>"; }
+  function detail(i) {
+    var a = AREAS[i.a];
+    var steps = [
+      [t("Recibimos tu Incidencia", "We received your incident"), date(i.d, "09:14"), true],
+      [t("Reasignado por", "Reassigned by"), i.re ? a.r : t("No reasignado", "Not reassigned"), !!i.re],
+      [t("En Proceso de Atención", "Being worked on"), "", i.st > 0], [t("En Desarrollo", "In Development"), "", !!i.dev], [t("Atendido", "Resolved"), "", i.st === 2]
+    ];
+    return '<div class="stage inc-det"><section class="sheet"><div class="inc-head ' + ST_CLASS[i.st] + '"><button class="ring" data-back aria-label="' + t("Volver a la lista", "Back to list") + '">' + icon(I.back, 20, 2.6) + "</button><h2>" + L(STATUS[i.st]) + "</h2><span>" + t("Folio", "Case") + " : " + i.id + "</span></div>" +
+      '<div class="inc-info"><ol class="line">' + steps.map(function (s) { return '<li class="' + (s[2] ? "on" : "") + '">' + icon(I.ok, 22, 1.6) + "<b>" + s[0] + "</b>" + s[1] + "</li>"; }).join("") + '</ol><div class="stackbox"><div class="box">' +
+      facts([[t("Responsable", "Owner"), a.r], [t("Área", "Area"), L(a.n)], [t("Categoría", "Category"), L(a.c[i.c])], [t("Tipo", "Type"), L(i.type)], [t("Subtipo", "Subtype"), L(i.sub)]]) + '</div><div class="box">' +
+      facts([[t("Creado por", "Created by"), i.by], [t("Segmento", "Segment"), L(SEG[i.seg])], [t("Territorio", "Territory"), L(TERR[i.ter])]]) + '</div><div class="box">' +
+      facts([[t("ID Cliente", "Client ID"), "DEMO-" + i.id], [t("Cuenta", "Account"), "0000 0000 " + i.id], [t("Razón Social", "Legal name"), i.client]]) + "</div></div></div>" +
+      '<div class="box prob"><h3>' + t("Problema", "Problem") + " :</h3><p>" + esc(L(i.p)) + '</p></div><div class="box att-box"><h3>' + t("Datos Adjuntos", "Attachments") + ' :</h3><div class="att">' +
+      (i.f.length ? i.f.map(function (x) { return "<span>" + icon(I.folder, 18, 1.4) + esc(x) + "</span>"; }).join("") : t("Sin archivos", "No files")) + '</div></div><div class="brand">' + t("Empresa Demo", "Demo Company") + "</div></section>" +
+      '<section class="sheet"><div class="acts"><button data-st="2" aria-pressed="' + (i.st === 2) + '"><span style="color:var(--done)">' + icon(I.check, 24, 2) + "</span>" + t("Atendido", "Resolved") + '</button><button data-st="1" aria-pressed="' + (i.st === 1) + '"><span style="color:#4a6a94">' + icon(I.lock, 24) + "</span>" + t("En Proceso", "In Progress") + '</button><button data-move><span style="color:var(--red)">' + icon(I.share, 24) + "</span>" + t("Reasignar", "Reassign") + "</button></div>" +
+      '<div class="room"><div class="room-h">' + t("En Línea", "Online") + '</div><div class="room-b" id="room" aria-live="polite" tabindex="0" aria-label="' + t("Conversación", "Conversation") + '">' + i.chat.map(function (m) {
+        return '<div class="say' + (m[0] ? "" : " me") + '"><p>' + esc(L(m[1])) + "</p><b>" + (m[0] ? a.r : i.by) + "</b><small>" + date(m[2] ? 0 : i.d, m[2] || "10:32") + "</small></div>";
+      }).join("") + '</div></div><form class="write" id="send"><textarea name="msg" maxlength="400" aria-label="' + t("Escribe un mensaje", "Write a message") + '"></textarea><div class="write-b"><button type="button" class="solid red" data-rate>' + (i.stars ? "★ " + i.stars + "/5" : t("Calificar atención", "Rate service")) +
+      '</button><span class="sp"></span><button type="button" class="ico" data-bell aria-pressed="' + bell + '" aria-label="' + t("Notificaciones", "Notifications") + '">' + icon(I.bell, 22) + '</button><button type="button" class="ico" data-clip aria-label="' + t("Adjuntar archivo de ejemplo", "Attach sample file") + '">' + icon(I.clip, 24) + '</button><button class="solid">' + t("Enviar", "Send") + "</button></div></form></section></div>";
+  }
+
+  function render(el) { el.innerHTML = open ? detail(open) : list(); }
+  function redraw(focus) {
+    render(document.getElementById("app"));
+    var x = focus && document.querySelector(focus), r = document.getElementById("room");
+    if (r) r.scrollTop = r.scrollHeight;
+    if (x) x.focus({ preventScroll: true });
+  }
+  function now() { return new Date().toTimeString().slice(0, 5); }
+  function options(l) { return l.map(function (x, i) { return '<option value="' + i + '">' + L(x) + "</option>"; }).join(""); }
+
+  function newForm() {
+    function pick(name, label, l) { return "<label>" + label + '<select class="field" name="' + name + '">' + options(l) + "</select></label>"; }
+    D.dialog(t("Nuevo Folio", "New Case"), '<form class="form" id="new">' + pick("a", t("Área", "Area"), AREAS.map(function (x) { return x.n; })) + pick("c", t("Categoría", "Category"), AREAS[0].c) +
+      pick("pr", t("Prioridad", "Priority"), PRIO) + pick("seg", t("Segmento", "Segment"), SEG) + pick("ter", t("Territorio", "Territory"), TERR) + "<label>" + t("Cliente (inventado)", "Client (made up)") + '<input class="field" name="client" required maxlength="50"></label><label class="full">' + t("Problema", "Problem") +
+      '<textarea class="field" name="p" rows="3" required maxlength="400"></textarea></label><p class="full">' + t("Se asignará a ", "Will be assigned to ") + '<b id="owner">' + AREAS[0].r + '</b></p><div class="end full"><button type="button" class="ghost" data-close>' + t("Cancelar", "Cancel") + '</button><button class="solid">' + t("Crear folio", "Create case") + "</button></div></form>");
+  }
+
+  D.start({
+    title: function () { return t("Gestión de incidencias", "Incident Management"); },
+    subtitle: function () { return t("Registro, asignación y seguimiento de folios", "Case logging, assignment and follow-up"); },
+    foot: function () { return t("Recreación web de una aplicación hecha en Power Apps, Power Automate y Dataverse. Las personas, clientes, cuentas y folios son inventados. Lo que escribas no se guarda ni se envía: desaparece al recargar.", "Web recreation of an app built with Power Apps, Power Automate and Dataverse. People, clients, accounts and cases are made up. What you type is not saved or sent: it disappears on reload."); },
+    render: render
+  });
+
+  document.addEventListener("click", function (e) {
+    function hit(s) { return e.target.closest("[data-" + s + "]"); }
+    var x;
+    if ((x = hit("open"))) { open = items.find(function (i) { return i.id === +x.dataset.open; }); redraw("[data-back]"); scrollTo(0, 0); }
+    else if (hit("back")) { var id = open.id; open = null; redraw('[data-open="' + id + '"]'); }
+    else if (hit("mass")) { mass = !mass; redraw("[data-mass]"); }
+    else if (hit("all")) { all = !all; redraw("[data-all]"); }
+    else if (hit("lobby")) { f = blank(); q = ""; mass = false; all = false; redraw("[data-lobby]"); }
+    else if (hit("new")) newForm();
+    else if (hit("help")) D.dialog("Manual", "<ul><li>" + t("Filtra por área, estatus, prioridad, segmento o territorio.", "Filter by area, status, priority, segment or territory.") + "</li><li>" + t("Abre un folio para ver su avance y conversar con el responsable.", "Open a case to see its progress and chat with the owner.") + "</li><li>" + t("Cambia el estatus o reasígnalo a otra área.", "Change its status or reassign it to another area.") + "</li><li>" + t("“Todos los folios” incluye los de más de 7 días.", "“All cases” includes those older than 7 days.") + '</li></ul><div class="end"><button class="solid" data-close>' + t("Entendido", "Got it") + "</button></div>");
+    else if ((x = hit("st"))) { open.st = +x.dataset.st; redraw('[data-st="' + open.st + '"]'); }
+    else if (hit("move")) D.dialog(t("Reasignar folio ", "Reassign case ") + open.id, '<form class="form" id="move"><label class="full">' + t("Área", "Area") + '<select class="field" name="a">' + AREAS.map(function (a, i) { return i === open.a ? "" : '<option value="' + i + '">' + L(a.n) + " · " + a.r + "</option>"; }).join("") + '</select></label><div class="end full"><button type="button" class="ghost" data-close>' + t("Cancelar", "Cancel") + '</button><button class="solid">' + t("Reasignar", "Reassign") + "</button></div></form>");
+    else if (hit("rate")) D.dialog(t("Calificar atención", "Rate service"), '<div class="stars">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-star="' + n + '" aria-label="' + n + t(" de 5", " of 5") + '">★</button>'; }).join("") + '</div><div class="end"><button class="ghost" data-close>' + t("Cancelar", "Cancel") + "</button></div>");
+    else if ((x = hit("star"))) { open.stars = +x.dataset.star; D.close(); redraw("[data-rate]"); }
+    else if (hit("bell")) { bell = !bell; hit("bell").setAttribute("aria-pressed", bell); }
+    else if (hit("clip")) { open.f.push(t("Evidencia_demo_", "Evidence_demo_") + (open.f.length + 1)); var draft = document.querySelector("#send textarea").value; redraw("[data-clip]"); document.querySelector("#send textarea").value = draft; }
+  });
+  document.addEventListener("input", function (e) { if (e.target.id === "q") { q = e.target.value.trim(); document.getElementById("rows").innerHTML = rows(); } });
+  document.addEventListener("change", function (e) {
+    if (e.target.dataset.filter) { f[e.target.dataset.filter] = +e.target.value; document.getElementById("rows").innerHTML = rows(); }
+    if (e.target.name === "a" && e.target.form.id === "new") { var a = AREAS[+e.target.value]; e.target.form.elements.c.innerHTML = options(a.c); document.getElementById("owner").textContent = a.r; }
+  });
+  document.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = new FormData(e.target), v = function (k) { return String(d.get(k) || "").trim(); };
+    if (e.target.id === "send") {
+      if (!v("msg")) return;
+      open.chat.push([0, [v("msg"), v("msg")], now()]);
+      redraw("#send textarea");
+    } else if (e.target.id === "move") {
+      open.a = +v("a"); open.c = 0; open.re = true; D.close(); redraw("[data-move]");
+    } else if (v("client") && v("p")) {
+      var g = ["General", "General"];
+      open = { id: nextId++, a: +v("a"), c: +v("c"), type: g, sub: g, seg: +v("seg"), ter: +v("ter"), k: 1, pr: +v("pr"), st: 0, d: 0, by: "Ana Ejemplo", client: v("client"), p: [v("p"), v("p")], f: [], chat: [] };
+      items.unshift(open); D.close(); redraw("[data-back]"); scrollTo(0, 0);
+    }
+  });
+})();
+</script>
+</body>
+</html>

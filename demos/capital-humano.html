@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de Capital Humano — René Dávila</title>
+<meta name="description" content="Demo interactiva de un tablero de Capital Humano con datos ficticios: plantilla, altas, bajas y vacantes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = Demo, t = D.t, num = D.num, pct = D.pct;
+  var BLUE = "var(--s1)", ORANGE = "var(--s2)", AQUA = "var(--s3)";
+  var YEAR = 2026, END = new Date(2026, 11, 31), DAY = 864e5;
+
+  /* ---------- Datos simulados ---------- */
+  var rnd = D.random(2026);
+  var AREA_W = [34, 27, 11, 12, 16], LEVEL_W = [68, 20, 9, 3];
+  function person(hired) {
+    var level = D.weighted(rnd, LEVEL_W);
+    var age = Math.min(66, 20 + level * 6 + Math.floor(Math.pow(rnd(), 1.5) * 38));
+    var birth = YEAR - age;
+    return {
+      area: D.weighted(rnd, AREA_W), level: level, woman: rnd() < 0.49, age: age,
+      gen: birth < 1965 ? 0 : birth < 1981 ? 1 : birth < 1997 ? 2 : 3, hired: hired, left: null, reason: -1
+    };
+  }
+  var people = [];
+  for (var i = 0; i < 486; i++) {
+    people.push(person(new Date(+new Date(YEAR, 0, 1) - (30 + Math.pow(rnd(), 2) * 3900) * DAY)));
+  }
+  for (var m = 0; m < 12; m++) {
+    for (var h = 11 + Math.floor(rnd() * 10); h > 0; h--) people.push(person(new Date(YEAR, m, 1 + Math.floor(rnd() * 27))));
+    var staff = people.filter(function (p) { return !p.left && p.hired < new Date(YEAR, m, 1); });
+    for (var b = 6 + Math.floor(rnd() * 8); b > 0; b--) {
+      var p = staff[Math.floor(rnd() * staff.length)];
+      if (p.left) continue;
+      p.left = new Date(YEAR, m, 1 + Math.floor(rnd() * 27));
+      p.reason = D.weighted(rnd, [64, 27, 9]);
+    }
+  }
+  var vacancies = [];
+  for (var v = 0; v < 58; v++) {
+    vacancies.push({ area: D.weighted(rnd, [44, 24, 15, 7, 10]), level: D.weighted(rnd, LEVEL_W), days: 4 + Math.floor(Math.pow(rnd(), 1.9) * 235) });
+  }
+
+  /* ---------- Textos ---------- */
+  function areas() { return t(["Comercial", "Operaciones", "Tecnología", "Finanzas", "Servicio al cliente"], ["Sales", "Operations", "Technology", "Finance", "Customer service"]); }
+  function levels() { return t(["Operativo", "Supervisión", "Gerencia", "Dirección"], ["Staff", "Supervision", "Management", "Executive"]); }
+  function gens() { return t(["Baby boomers", "Generación X", "Millennials", "Generación Z"], ["Baby boomers", "Generation X", "Millennials", "Generation Z"]); }
+  function roles() {
+    return t(
+      [["Ejecutivo de ventas", "Coordinador de ventas", "Gerente regional", "Director comercial"], ["Auxiliar de operación", "Supervisor de turno", "Gerente de planta", "Director de operaciones"], ["Desarrollador", "Líder técnico", "Gerente de datos", "Director de TI"], ["Analista contable", "Coordinador fiscal", "Gerente de tesorería", "Director financiero"], ["Agente de servicio", "Supervisor de piso", "Gerente de servicio", "Director de experiencia"]],
+      [["Sales representative", "Sales coordinator", "Regional manager", "Sales director"], ["Operations assistant", "Shift supervisor", "Plant manager", "Operations director"], ["Developer", "Tech lead", "Data manager", "IT director"], ["Accounting analyst", "Tax coordinator", "Treasury manager", "Finance director"], ["Service agent", "Floor supervisor", "Service manager", "Experience director"]]
+    );
+  }
+
+  /* ---------- Estado y cálculos ---------- */
+  var page = Math.max(0, ["plantilla", "altas", "bajas", "vacantes"].indexOf(location.hash.slice(1)));
+  var f = { area: -1, level: -1, gender: -1, gen: -1 };
+  function inOrg(x) { return (f.area < 0 || x.area === f.area) && (f.level < 0 || x.level === f.level); }
+  function inAll(x) { return inOrg(x) && (f.gender < 0 || x.woman === (f.gender === 0)) && (f.gen < 0 || x.gen === f.gen); }
+  function count(list, test) { return list.filter(test).length; }
+  function avg(list, get) { return list.length ? num(D.sum(list.map(get)) / list.length, 1) : "—"; }
+  function monthly(list, field, test) {
+    return D.months().map(function (_, i) { return count(list, function (x) { return x[field].getMonth() === i && (!test || test(x)); }); });
+  }
+  function isHire(x) { return x.hired.getFullYear() === YEAR; }
+  function tenure(x) { return ((x.left || END) - x.hired) / DAY / 365.25; }
+  function turnover(list) {
+    var end = count(list, function (x) { return !x.left; });
+    var left = count(list, function (x) { return x.left; });
+    var start = count(list, function (x) { return !isHire(x); });
+    return pct(left, (start + end) / 2, 1);
+  }
+  function byGen(list) {
+    return gens().map(function (g, i) {
+      return { label: g, v: [count(list, function (x) { return x.gen === i && x.woman; }), count(list, function (x) { return x.gen === i && !x.woman; })] };
+    });
+  }
+  function byLevel(list) {
+    return levels().map(function (l, i) { return { label: l, v: [count(list, function (x) { return x.level === i; })] }; });
+  }
+  function gender() { return [{ name: t("Mujeres", "Women"), color: BLUE }, { name: t("Hombres", "Men"), color: ORANGE }]; }
+  function shownAreas() { return areas().map(function (a, i) { return { name: a, i: i }; }).filter(function (a) { return f.area < 0 || a.i === f.area; }); }
+  function topRow(rows) { return rows.reduce(function (a, b) { return D.sum(b.v) > D.sum(a.v) ? b : a; }); }
+  function sorted(rows) { return rows.sort(function (a, b) { return D.sum(b.v) - D.sum(a.v); }); }
+
+  /* ---------- Páginas ---------- */
+  function headcount() {
+    var all = people.filter(inOrg), act = all.filter(function (x) { return !x.left; }), vac = vacancies.filter(inOrg);
+    var women = count(act, function (x) { return x.woman; }), total = act.length + vac.length;
+    var rows = sorted(shownAreas().map(function (a) {
+      return { label: a.name, v: [count(act, function (x) { return x.area === a.i; }), count(vac, function (x) { return x.area === a.i; })] };
+    }));
+    var worst = rows.reduce(function (a, b) { return b.v[1] > a.v[1] ? b : a; });
+    return '<div class="kpis">' +
+      D.kpi(t("Posiciones", "Positions"), num(total), t("Al cierre de 2026", "At year-end 2026")) +
+      D.kpi(t("Activos", "Active"), num(act.length), pct(act.length, total) + t(" de las posiciones", " of positions")) +
+      D.kpi(t("Vacantes", "Vacancies"), num(vac.length), pct(vac.length, total) + t(" de las posiciones", " of positions")) +
+      D.kpi(t("Rotación anual", "Annual turnover"), turnover(all), t("Bajas ÷ plantilla promedio", "Exits ÷ average headcount")) +
+      D.kpi(t("Mujeres", "Women"), pct(women, act.length), num(women) + t(" activas", " active")) + '</div><div class="stack"><div class="g2">' +
+      D.card(f.area < 0 && vac.length ? worst.label + t(" concentra el ", " holds ") + pct(worst.v[1], vac.length) + t(" de las vacantes", " of vacancies") : t("Activos y vacantes", "Active and vacant"),
+        t("Posiciones por área", "Positions by area"), D.bars(rows, [{ name: t("Activos", "Active"), color: BLUE }, { name: t("Vacantes", "Vacant"), color: ORANGE }])) +
+      D.card(topRow(byGen(act)).label + t(" es la generación más numerosa", " are the largest generation"), t("Activos por generación y género", "Active staff by generation and gender"), D.bars(byGen(act), gender())) + "</div>" +
+      D.card(t("Detalle por área", "Detail by area"), t("Edad y antigüedad son promedios de la plantilla activa", "Age and tenure are averages of active staff"),
+        D.table([t("Área", "Area"), t("Posiciones", "Positions"), t("Activos", "Active"), t("Vacantes", "Vacancies"), t("% vacante", "% vacant"), t("% mujeres", "% women"), t("Edad", "Age"), t("Antigüedad (años)", "Tenure (years)")],
+          shownAreas().map(function (a) {
+            var l = act.filter(function (x) { return x.area === a.i; }), n = count(vac, function (x) { return x.area === a.i; });
+            return [a.name, num(l.length + n), num(l.length), num(n), pct(n, l.length + n), pct(count(l, function (x) { return x.woman; }), l.length), avg(l, function (x) { return x.age; }), avg(l, tenure)];
+          }))) + "</div>";
+  }
+
+  function hires() {
+    var all = people.filter(inAll), inn = all.filter(isHire), out = all.filter(function (x) { return x.left; });
+    var a = monthly(inn, "hired"), e = monthly(out, "left"), net = inn.length - out.length, diff = a[11] - a[10];
+    var wins = a.filter(function (x, i) { return x > e[i]; }).length;
+    return '<div class="kpis">' +
+      D.kpi(t("Altas 2026", "Hires 2026"), num(inn.length), t("Enero a diciembre", "January to December")) +
+      D.kpi(t("Altas en diciembre", "December hires"), num(a[11]), (diff > 0 ? "▲ +" : diff < 0 ? "▼ −" : "= ") + Math.abs(diff) + t(" contra noviembre", " vs November"), diff > 0 ? "up" : diff < 0 ? "down" : "") +
+      D.kpi(t("Neto altas − bajas", "Net hires − exits"), (net > 0 ? "+" : net < 0 ? "−" : "") + num(Math.abs(net)), num(out.length) + t(" bajas en el año", " exits in the year")) +
+      D.kpi(t("Mujeres", "Women"), pct(count(inn, function (x) { return x.woman; }), inn.length), t("de las altas", "of hires")) + '</div><div class="stack">' +
+      D.card(t("Las altas superaron a las bajas en " + wins + " de 12 meses", "Hires exceeded exits in " + wins + " of 12 months"), t("Personas por mes, 2026", "People per month, 2026"),
+        D.columns(D.months(), [{ name: t("Altas", "Hires"), color: BLUE }, { name: t("Bajas", "Exits"), color: ORANGE }], [a, e], { grouped: true })) +
+      '<div class="g2">' + D.card(t("Altas por generación", "Hires by generation"), t("Por género", "By gender"), D.bars(byGen(inn), gender())) +
+      D.card(t("Altas por nivel", "Hires by level"), t("Nivel de la posición contratada", "Level of the position filled"), D.bars(byLevel(inn), [{ name: t("Altas", "Hires"), color: BLUE }])) + "</div></div>";
+  }
+
+  function exits() {
+    var all = people.filter(inAll), out = all.filter(function (x) { return x.left; });
+    var names = t(["Voluntaria", "Inducida", "Reestructura"], ["Voluntary", "Involuntary", "Restructuring"]);
+    var series = names.map(function (n, i) { return { name: n, color: [BLUE, ORANGE, AQUA][i] }; });
+    var n = names.map(function (_, i) { return count(out, function (x) { return x.reason === i; }); });
+    return '<div class="kpis">' + D.kpi(t("Bajas 2026", "Exits 2026"), num(out.length), t("Enero a diciembre", "January to December")) +
+      D.kpi(t("Rotación anual", "Annual turnover"), turnover(all), t("Bajas ÷ plantilla promedio", "Exits ÷ average headcount")) +
+      names.map(function (x, i) { return D.kpi(x, num(n[i]), pct(n[i], out.length) + t(" del total", " of total")); }).join("") + '</div><div class="stack">' +
+      D.card(t("Las bajas voluntarias son el ", "Voluntary exits are ") + pct(n[0], out.length) + t(" del total", " of the total"), t("Bajas por mes y motivo", "Exits by month and reason"),
+        D.columns(D.months(), series, names.map(function (_, i) { return monthly(out, "left", function (x) { return x.reason === i; }); }))) +
+      '<div class="g2">' + D.card(t("Bajas por generación", "Exits by generation"), t("Por género", "By gender"), D.bars(byGen(out), gender())) +
+      D.card(t("Bajas por área", "Exits by area"), t("De mayor a menor", "Highest to lowest"), D.bars(sorted(shownAreas().map(function (a) {
+        return { label: a.name, v: [count(out, function (x) { return x.area === a.i; })] };
+      })), [{ name: t("Bajas", "Exits"), color: BLUE }])) + "</div></div>";
+  }
+
+  function openings() {
+    var vac = vacancies.filter(inOrg).sort(function (a, b) { return b.days - a.days; });
+    var band = function (d) { return d <= 30 ? 0 : d <= 90 ? 1 : d <= 180 ? 2 : 3; };
+    var names = t(["Hasta 30 días", "31 a 90", "91 a 180", "Más de 180"], ["Up to 30 days", "31 to 90", "91 to 180", "Over 180"]);
+    var n = names.map(function (_, i) { return count(vac, function (x) { return band(x.days) === i; }); });
+    var mid = vac.length ? (vac[Math.floor((vac.length - 1) / 2)].days + vac[Math.ceil((vac.length - 1) / 2)].days) / 2 : 0;
+    var mean = vac.length ? D.sum(vac.map(function (x) { return x.days; })) / vac.length : 0;
+    return '<div class="kpis">' + D.kpi(t("Vacantes", "Vacancies"), num(vac.length), t("Al cierre de 2026", "At year-end 2026")) +
+      D.kpi(t("Días promedio abierta", "Average days open"), num(mean), t("Mediana: ", "Median: ") + num(mid)) +
+      names.map(function (x, i) { return D.kpi(x, num(n[i]), pct(n[i], vac.length) + t(" del total", " of total")); }).join("") + '</div><div class="g2">' +
+      D.card(t("Antigüedad de las vacantes por área", "Vacancy age by area"), t("Un tono más oscuro indica más días abierta", "Darker means open for longer"),
+        D.bars(sorted(shownAreas().map(function (a) {
+          return { label: a.name, v: names.map(function (_, i) { return count(vac, function (x) { return x.area === a.i && band(x.days) === i; }); }) };
+        })), names.map(function (x, i) { return { name: x, color: ["#c3cfdf", "#8ea8c8", "#54759f", "#1f3556"][i] }; }))) +
+      D.card(t("Las vacantes que más urge cubrir", "Most urgent vacancies to fill"), t("Las más antiguas primero", "Oldest first"),
+        D.table([t("Posición", "Position"), t("Área", "Area"), t("Días", "Days")], vac.slice(0, 7).map(function (x) { return [roles()[x.area][x.level], areas()[x.area], num(x.days)]; }))) + "</div>";
+  }
+
+  /* ---------- Render ---------- */
+  function render(el) {
+    var all = t("Todas", "All"), tabs = t(["Plantilla", "Altas", "Bajas", "Vacantes"], ["Headcount", "Hires", "Exits", "Vacancies"]);
+    var peoplePage = page === 1 || page === 2;
+    el.innerHTML = '<nav class="tabs" aria-label="' + t("Páginas del tablero", "Dashboard pages") + '">' + tabs.map(function (x, i) {
+      return '<button data-page="' + i + '" aria-pressed="' + (i === page) + '">' + x + "</button>";
+    }).join("") + '</nav><div class="filters">' + D.select("area", t("Área", "Area"), [all].concat(areas()), f.area) +
+      D.select("level", t("Nivel", "Level"), [t("Todos", "All")].concat(levels()), f.level) +
+      (peoplePage ? D.select("gender", t("Género", "Gender"), [t("Todos", "All"), t("Mujeres", "Women"), t("Hombres", "Men")], f.gender) +
+        D.select("gen", t("Generación", "Generation"), [all].concat(gens()), f.gen) : "") +
+      '<button class="btn" data-clear>' + t("Limpiar filtros", "Clear filters") + "</button></div>" + [headcount, hires, exits, openings][page]();
+  }
+  function redraw(focus) {
+    render(document.getElementById("app"));
+    var el = document.querySelector(focus);
+    if (el) el.focus();
+  }
+
+  D.start({
+    title: function () { return t("Tablero de Capital Humano", "Human Capital Dashboard"); },
+    subtitle: function () { return t("Plantilla, altas, bajas y vacantes · 2026", "Headcount, hires, exits and vacancies · 2026"); },
+    foot: function () { return t("Recreación web de un tablero de Power BI. La empresa, las personas y todas las cifras son simuladas; no provienen de ninguna organización real.", "Web recreation of a Power BI dashboard. The company, the people and every figure are simulated and do not come from any real organization."); },
+    render: render
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-page]");
+    if (b) { page = +b.dataset.page; history.replaceState(null, "", "#" + ["plantilla", "altas", "bajas", "vacantes"][page]); redraw('[data-page="' + page + '"]'); }
+    if (e.target.closest("[data-clear]")) { f = { area: -1, level: -1, gender: -1, gen: -1 }; redraw("[data-clear]"); }
+  });
+  document.addEventListener("change", function (e) {
+    var id = e.target.dataset.filter;
+    if (id) { f[id] = +e.target.value; redraw('[data-filter="' + id + '"]'); }
+  });
+})();
+</script>
+</body>
+</html>

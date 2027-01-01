@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ventas de farmacia — René Dávila</title>
+<meta name="description" content="Demo interactiva de analítica de ventas de farmacia con datos ficticios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = Demo, t = D.t, num = D.num, pct = D.pct, money = D.money;
+  var BLUE = "var(--s1)";
+
+  /* Producto: [nombre ES, nombre EN, departamento, precio, costo, peso de venta] */
+  var P = [
+    ["Paracetamol 500 mg", "Paracetamol 500 mg", 0, 38, 17, 15], ["Ibuprofeno 400 mg", "Ibuprofen 400 mg", 0, 52, 25, 11], ["Omeprazol 20 mg", "Omeprazole 20 mg", 0, 64, 29, 9], ["Loratadina 10 mg", "Loratadine 10 mg", 0, 45, 19, 8],
+    ["Antigripal en tabletas", "Cold and flu tablets", 1, 118, 89, 8], ["Jarabe para la tos", "Cough syrup", 1, 146, 112, 5], ["Antiácido masticable", "Chewable antacid", 1, 92, 69, 6],
+    ["Vitamina C efervescente", "Effervescent vitamin C", 2, 129, 74, 6], ["Multivitamínico 60 tab.", "Multivitamin 60 ct.", 2, 248, 141, 3], ["Suero oral 625 ml", "Oral rehydration 625 ml", 2, 34, 21, 10],
+    ["Protector solar FPS 50", "Sunscreen SPF 50", 3, 265, 176, 3], ["Shampoo 400 ml", "Shampoo 400 ml", 3, 84, 61, 5], ["Gel antibacterial", "Hand sanitizer", 3, 48, 28, 6],
+    ["Pañales etapa 3", "Diapers size 3", 4, 219, 184, 4], ["Toallitas húmedas", "Baby wipes", 4, 56, 41, 5]
+  ];
+  var SEASON = [1.16, 1.06, 0.95, 0.9, 0.92, 0.94, 0.98, 0.96, 1.0, 1.08, 1.17, 1.27];
+  var DAYS = [1.12, 0.96, 0.94, 0.97, 1.13, 1.2, 0.78];
+  var HOURS = [3, 5, 7, 8, 8, 7, 6, 5, 6, 8, 11, 12, 8, 4]; // de 8 a 21 h
+
+  /* ---------- Datos simulados: un renglón por producto vendido ---------- */
+  var rnd = D.random(77), lines = [], id = 0, weights = P.map(function (p) { return p[5]; });
+  for (var m = 0; m < 12; m++) {
+    for (var k = Math.round(780 * SEASON[m] * (0.97 + rnd() * 0.06)); k > 0; k--) {
+      id++;
+      var day = D.weighted(rnd, DAYS), hour = D.weighted(rnd, HOURS), n = 1 + D.weighted(rnd, [55, 30, 15]);
+      for (; n > 0; n--) lines.push({ id: id, m: m, day: day, hour: hour, p: D.weighted(rnd, weights), q: 1 + D.weighted(rnd, [78, 17, 5]) });
+    }
+  }
+
+  function depts() { return t(["Genéricos", "Patente", "Vitaminas y bienestar", "Cuidado personal", "Bebé"], ["Generics", "Branded", "Vitamins and wellness", "Personal care", "Baby"]); }
+  var f = { month: -1, dept: -1 };
+  function sales(l) { return D.sum(l.map(function (x) { return x.q * P[x.p][3]; })); }
+  function cost(l) { return D.sum(l.map(function (x) { return x.q * P[x.p][4]; })); }
+  function tickets(l) { return new Set(l.map(function (x) { return x.id; })).size; }
+  function margin(l) { var s = sales(l); return s ? (s - cost(l)) / s : 0; }
+
+  function fullMonth(i) {
+    var n = new Date(2026, i, 1).toLocaleDateString(D.locale(), { month: "long" });
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }
+
+  function render(el) {
+    var inDept = lines.filter(function (x) { return f.dept < 0 || P[x.p][2] === f.dept; });
+    var cur = inDept.filter(function (x) { return f.month < 0 || x.m === f.month; });
+    var M = D.months(), perMonth = M.map(function (_, i) { return sales(inDept.filter(function (x) { return x.m === i; })); });
+    var s = sales(cur), n = tickets(cur), before, now, versus;
+    if (f.month < 0) { before = D.sum(perMonth.slice(0, 6)); now = D.sum(perMonth.slice(6)); versus = t("2.º semestre contra 1.º", "2nd half vs 1st"); }
+    else { before = f.month ? perMonth[f.month - 1] : 0; now = perMonth[f.month]; versus = f.month ? t("contra ", "vs ") + M[f.month - 1] : t("Sin mes anterior", "No previous month"); }
+    var g = before ? now / before - 1 : null;
+    var best = perMonth.indexOf(Math.max.apply(null, perMonth));
+
+    var byDept = depts().map(function (d, i) { return { label: d, i: i, l: cur.filter(function (x) { return P[x.p][2] === i; }) }; }).filter(function (d) { return d.l.length; });
+    var dSales = byDept.map(function (d) { return { label: d.label, v: [sales(d.l)] }; }).sort(function (a, b) { return b.v[0] - a.v[0]; });
+    var dMargin = byDept.map(function (d) { return { label: d.label, v: [margin(d.l)] }; }).sort(function (a, b) { return b.v[0] - a.v[0]; });
+    var prods = P.map(function (p, i) { var l = cur.filter(function (x) { return x.p === i; }); return { p: p, s: sales(l), u: D.sum(l.map(function (x) { return x.q; })) }; })
+      .filter(function (x) { return x.u; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 8);
+
+    var days = t(["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]), grid = days.map(function () { return HOURS.map(function () { return new Set(); }); });
+    cur.forEach(function (x) { grid[x.day][x.hour].add(x.id); });
+    var max = 0, peak = [0, 0];
+    grid.forEach(function (r, d) { r.forEach(function (c, h) { if (c.size > max) { max = c.size; peak = [d, h]; } }); });
+    var ramp = ["#e4eaf2", "#c6d2e2", "#a3b6cf", "#7f9cc0", "#587aa4", "#385880", "#1f3556"];
+    var heat = '<div class="heat"><span></span>' + HOURS.map(function (_, h) { return '<span class="x">' + (h + 8) + "</span>"; }).join("") + grid.map(function (r, d) {
+      return "<span>" + days[d] + "</span>" + r.map(function (c, h) {
+        var tip = days[d] + " " + (h + 8) + ":00\n" + num(c.size) + " tickets";
+        return '<div class="c" role="img" aria-label="' + tip.replace("\n", ", ") + '" data-tip="' + tip + '" style="background:' + ramp[Math.min(6, Math.floor((c.size / max) * 7))] + '"></div>';
+      }).join("");
+    }).join("") + "</div>" + "<details><summary>" + t("Ver como tabla", "View as table") + "</summary>" +
+      D.table([t("Hora", "Hour")].concat(days), HOURS.map(function (_, h) { return [(h + 8) + ":00"].concat(grid.map(function (r) { return num(r[h].size); })); })) + "</details>";
+
+    el.innerHTML = '<div class="filters">' + D.select("month", t("Mes", "Month"), [t("Todo 2026", "All 2026")].concat(M), f.month) +
+      D.select("dept", t("Departamento", "Department"), [t("Todos", "All")].concat(depts()), f.dept) +
+      '<button class="btn" data-clear>' + t("Limpiar filtros", "Clear filters") + "</button></div>" +
+      '<div class="kpis">' + D.kpi(t("Ventas", "Sales"), D.short(s), "MXN") + D.kpi("Tickets", num(n), t("Compras registradas", "Recorded purchases")) +
+      D.kpi(t("Ticket promedio", "Average ticket"), money(n ? s / n : 0), "MXN") +
+      D.kpi(t("Margen bruto", "Gross margin"), num(margin(cur) * 100, 1) + "%", D.short(s - cost(cur)) + t(" de ganancia", " profit")) +
+      D.kpi(t("Crecimiento", "Growth"), g == null ? "—" : (g >= 0 ? "+" : "−") + num(Math.abs(g) * 100, 1) + "%", (g == null ? "" : g >= 0 ? "▲ " : "▼ ") + versus, g == null ? "" : g >= 0 ? "up" : "down") +
+      '</div><div class="stack">' +
+      D.card(fullMonth(best) + t(" es el mes con más ventas", " is the best-selling month"), t("Ventas por mes, miles de pesos", "Sales by month, thousands of pesos"),
+        D.columns(M, [{ name: t("Ventas", "Sales"), color: BLUE }], [perMonth], { active: f.month, tight: true, fmt: function (x) { return num(x / 1000); }, tipFmt: money })) +
+      '<div class="g2">' + D.card(dSales[0].label + t(" es lo que más vende", " sells the most"), t("Ventas por departamento", "Sales by department"), D.bars(dSales, [{ name: t("Ventas", "Sales"), color: BLUE }], D.short)) +
+      D.card(dMargin[0].label + t(" deja el mejor margen", " earns the best margin"), t("Margen bruto por departamento", "Gross margin by department"), D.bars(dMargin, [{ name: t("Margen", "Margin"), color: BLUE }], function (x) { return num(x * 100, 1) + "%"; })) +
+      D.card(t("Hora pico: ", "Peak time: ") + days[peak[0]] + ", " + (peak[1] + 8) + ":00", t("Tickets por día y hora; más oscuro es más tickets", "Tickets by day and hour; darker means more tickets"), heat) +
+      D.card(t("Productos con más ventas", "Top products by sales"), t("Ordenados por importe", "Sorted by amount"), D.table([t("Producto", "Product"), t("Unidades", "Units"), t("Ventas", "Sales"), t("Margen", "Margin")], prods.map(function (x) {
+        return [t(x.p[0], x.p[1]), num(x.u), money(x.s), pct(x.p[3] - x.p[4], x.p[3])];
+      }))) + "</div></div>";
+  }
+  function redraw(focus) { render(document.getElementById("app")); document.querySelector(focus).focus(); }
+
+  D.start({
+    title: function () { return t("Ventas de farmacia", "Pharmacy Sales"); },
+    subtitle: function () { return t("Ventas, margen y demanda por hora · 2026", "Sales, margin and hourly demand · 2026"); },
+    foot: function () { return t("Recreación web de un análisis hecho con SQL, Python y Tableau. Los productos, precios, costos y ventas son simulados; no provienen de ninguna farmacia real.", "Web recreation of an analysis built with SQL, Python and Tableau. Products, prices, costs and sales are simulated and do not come from any real pharmacy."); },
+    render: render
+  });
+  document.addEventListener("change", function (e) { var id = e.target.dataset.filter; if (id) { f[id] = +e.target.value; redraw('[data-filter="' + id + '"]'); } });
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-clear]")) { f = { month: -1, dept: -1 }; redraw("[data-clear]"); } });
+})();
+</script>
+</body>
+</html>
