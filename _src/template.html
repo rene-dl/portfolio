@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{meta.title}}</title>
+<meta name="description" content="{{meta.description}}">
+<link rel="canonical" href="{{url}}">
+<link rel="alternate" hreflang="es" href="{{site}}">
+<link rel="alternate" hreflang="en" href="{{site}}en/">
+<link rel="alternate" hreflang="x-default" href="{{site}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{base}}style.css">
+</head>
+<body>
+<a class="skip" href="#main">{{nav.skip}}</a>
+
+<nav class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a href="#hero" class="nav-mark">René Dávila</a>
+    <ul class="nav-links">
+      <li><a href="#projects">{{nav.projects}}</a></li>
+      <li><a href="#about">{{nav.about}}</a></li>
+      <li><a href="#experience">{{nav.experience}}</a></li>
+      <li><a href="#education">{{nav.education}}</a></li>
+      <li><a href="#contact">{{nav.contact}}</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="https://linkedin.com/in/rene-dl" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="{{base}}assets/cv/Rene_Davila_CV_{{LANG}}.pdf" download>CV</a>
+      <div class="lang-switch" role="group" aria-label="{{nav.language}}"><a class="lang-btn{{on_es}}" href="{{home_es}}" hreflang="es" lang="es">ES</a><a class="lang-btn{{on_en}}" href="{{home_en}}" hreflang="en" lang="en">EN</a></div>
+    </div>
+    <div class="nav-controls-mobile">
+      <div class="lang-switch" role="group" aria-label="{{nav.language}}"><a class="lang-btn{{on_es}}" href="{{home_es}}" hreflang="es" lang="es">ES</a><a class="lang-btn{{on_en}}" href="{{home_en}}" hreflang="en" lang="en">EN</a></div>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="{{nav.openMenu}}" data-open="{{nav.openMenu}}" data-close="{{nav.closeMenu}}" aria-expanded="false" aria-controls="navMobile">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 6h16M3 11h16M3 16h16" stroke="#131313" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="wrap nav-mobile" id="navMobile">
+    <a href="#projects">{{nav.projects}}</a>
+    <a href="#about">{{nav.about}}</a>
+    <a href="#experience">{{nav.experience}}</a>
+    <a href="#education">{{nav.education}}</a>
+    <a href="#contact">{{nav.contact}}</a>
+    <a href="https://linkedin.com/in/rene-dl" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="{{base}}assets/cv/Rene_Davila_CV_{{LANG}}.pdf" download>CV</a>
+  </div>
+</nav>
+
+<main id="main" tabindex="-1">
+
+  <!-- ============ HERO ============ -->
+  <section id="hero">
+    <div class="hero-text">
+      <h1 class="hero-name">René Dávila</h1>
+      <p class="hero-role">{{hero.role}}</p>
+      <p class="hero-loc">{{hero.location}}</p>
+      <p class="hero-statement">{{hero.statement}}</p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">{{hero.viewProjects}}</a>
+        <a href="#contact" class="btn btn-secondary">{{hero.contactMe}}</a>
+      </div>
+    </div>
+    <a class="stage stage-hero" href="{{base}}demos/capital-humano.html?lang={{lang}}">
+      <picture>
+        <source media="(max-width: 600px)" srcset="{{base}}assets/images/dashboards/hero-{{lang}}-m.png" width="780" height="640">
+        <img src="{{base}}assets/images/dashboards/hero-{{lang}}.png" width="2000" height="1300" alt="{{hero.imgAlt}}">
+      </picture>
+      <span class="stage-tag">{{hero.demo}}<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </a>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title">{{projects.title}}</h2>
+        <p class="section-lede">{{projects.lede}}</p>
+      </div>
+      <div class="project-list">
+        <!-- proyectos -->
+        <article class="project reveal">
+          <a class="stage" href="{{base}}demos/{{project:demo}}.html?lang={{lang}}">
+            <picture>
+              <source media="(max-width: 600px)" srcset="{{base}}assets/images/{{project:img}}/demo-{{lang}}-m.png" width="780" height="640">
+              <img src="{{base}}assets/images/{{project:img}}/demo-{{lang}}.png" width="1520" height="1000" loading="lazy" alt="{{p.imgAlt}}">
+            </picture>
+            <span class="stage-tag">{{project.interactive}}<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </a>
+          <div>
+            <p class="project-cat">{{p.cat}}</p>
+            <h3 class="project-title">{{p.title}}</h3>
+            <p class="project-desc">{{p.desc}}</p>
+            {{project:award}}
+            <div class="tags">
+{{project:tags}}
+            </div>
+            <button type="button" class="project-link" data-modal-target="modal-0{{project:n}}">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>{{project.viewCase}}</span>
+            </button>
+          </div>
+        </article>
+        <!-- /proyectos -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="reveal">
+        <h2 class="section-title">{{about.title}}</h2>
+        <p class="about-stat"><strong>+2</strong> <span>{{about.statLabel}}</span></p>
+      </div>
+      <div class="reveal">
+        <p class="about-text">{{about.text}}</p>
+        <ul class="about-focus">
+          <li>{{about.focus1}}</li>
+          <li>{{about.focus2}}</li>
+          <li>{{about.focus3}}</li>
+          <li>{{about.focus4}}</li>
+          <li>{{about.focus5}}</li>
+          <li>{{about.focus6}}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section id="experience">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2 class="section-title">{{experience.title}}</h2>
+      </div>
+
+      <div class="timeline">
+        <div class="timeline-item reveal">
+          <div class="timeline-when">{{job1.when}}</div>
+          <div>
+            <h3 class="timeline-role">{{job1.role}}</h3>
+            <p class="timeline-org">{{job1.org}}</p>
+            <div class="tags">
+              <span class="tag">{{job1.area1}}</span>
+              <span class="tag">{{job1.area2}}</span>
+              <span class="tag">{{job1.area3}}</span>
+              <span class="tag">{{job1.area4}}</span>
+            </div>
+            <ul class="timeline-highlights">
+              <li>{{job1.h1}}</li>
+              <li>{{job1.h2}}</li>
+              <li>{{job1.h3}}</li>
+              <li>{{job1.h4}}</li>
+              <li>{{job1.h5}}</li>
+              <li>{{job1.h6}}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="timeline-item reveal">
+          <div class="timeline-when">{{job2.when}}</div>
+          <div>
+            <h3 class="timeline-role">{{job2.role}}</h3>
+            <p class="timeline-org">{{job2.org}}</p>
+            <div class="tags">
+              <span class="tag">{{job2.area1}}</span>
+              <span class="tag">{{job2.area2}}</span>
+            </div>
+            <ul class="timeline-highlights">
+              <li>{{job2.h1}}</li>
+              <li>{{job2.h2}}</li>
+              <li>{{job2.h3}}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EDUCATION ============ -->
+  <section id="education">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2 class="section-title">{{education.title}}</h2>
+      </div>
+      <div class="edu-grid reveal">
+        <div>
+          <h3 class="edu-label">{{education.degree}}</h3>
+          <ul class="edu-list">
+            <li><strong>{{education.degreeName}}</strong>{{education.school}}</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="edu-label">{{education.certs}}</h3>
+          <ul class="edu-list">
+            <li><strong>{{education.cert1}}</strong>{{education.cert1By}}</li>
+            <li><strong>{{education.cert2}}</strong>{{education.cert2By}}</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="edu-label">{{education.langs}}</h3>
+          <ul class="edu-list">
+            <li><strong>{{education.lang1}}</strong>{{education.lang1Level}}</li>
+            <li><strong>{{education.lang2}}</strong>{{education.lang2Level}}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact">
+    <div class="wrap contact-grid">
+      <h2 class="contact-title">{{contact.title}}</h2>
+      <div class="contact-list">
+        <a href="mailto:rdavilalicona@gmail.com" class="contact-item">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="16" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M3 5.5L10 11L17 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>rdavilalicona@gmail.com</span>
+        </a>
+        <a href="https://linkedin.com/in/rene-dl" target="_blank" rel="noopener" class="contact-item">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="6.7" r="1" fill="currentColor"/><path d="M6.5 9V14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10 14.5V11.2C10 10 10.7 9 12 9C13.3 9 13.8 10 13.8 11.2V14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 9V14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>linkedin.com/in/rene-dl</span>
+        </a>
+        <a href="{{base}}assets/cv/Rene_Davila_CV_{{LANG}}.pdf" class="contact-item" download>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M6 2H12L16 6V17C16 17.5523 15.5523 18 15 18H6C5.44772 18 5 17.5523 5 17V3C5 2.44772 5.44772 2 6 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 2V6H16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10.5 9V14M10.5 14L8.5 12M10.5 14L12.5 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>{{contact.downloadCv}}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ CASE STUDY MODALS ============ -->
+
+<!-- proyectos -->
+<dialog class="modal" id="modal-0{{project:n}}" aria-labelledby="modal-0{{project:n}}-title">
+  <button class="modal-close" data-modal-close type="button" aria-label="{{modal.close}}">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="#131313" stroke-width="1.4" stroke-linecap="round"/></svg>
+  </button>
+  <div class="modal-body" tabindex="-1" autofocus>
+    <p class="project-cat">{{p.cat}}</p>
+    <h2 class="modal-title" id="modal-0{{project:n}}-title">{{p.title}}</h2>
+    <div class="modal-step">
+      <h3>{{modal.problem}}</h3>
+      <p>{{p.problem}}</p>
+    </div>
+    <div class="modal-step">
+      <h3>{{modal.solution}}</h3>
+      <p>{{p.solution}}</p>
+    </div>
+    <div class="modal-step">
+      <h3>{{modal.impact}}</h3>
+      <p>{{p.impact}}</p>
+    </div>
+    <a class="btn btn-primary modal-demo" href="{{base}}demos/{{project:demo}}.html?lang={{lang}}">{{project.openDemo}}</a>
+    <div class="tags">
+{{project:tags}}
+    </div>
+  </div>
+</dialog>
+
+<!-- /proyectos -->
+<script src="{{base}}script.js"></script>
+</body>
+</html>
