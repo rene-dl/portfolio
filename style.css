@@ -398,6 +398,15 @@ html:not(.js) .nav-toggle {
   transition: background 0.25s var(--ease);
 }
 
+.stage-tag svg {
+  transition: transform 0.25s var(--ease);
+}
+
+.stage:hover .stage-tag svg,
+.stage:focus-visible .stage-tag svg {
+  transform: translateX(4px);
+}
+
 .stage:hover .stage-tag {
   background: var(--accent-deep);
 }
@@ -491,11 +500,11 @@ html:not(.js) .nav-toggle {
 }
 
 .project-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  margin-top: 14px;
+  margin: 14px 0 0 auto;
   padding: 0;
   border: 0;
   background: none;
@@ -874,12 +883,39 @@ html:has(dialog[open]) {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Apilados, cada proyecto va en su propia tarjeta para que se vea dónde empieza y termina */
+  #projects,
+  #experience,
+  #education {
+    background: var(--bg-soft);
+  }
+
+  #about,
+  #experience .tag {
+    background: var(--bg);
+  }
+
   .project-list {
-    gap: 56px;
+    gap: 28px;
   }
 
   .project {
-    gap: 22px;
+    gap: 0;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .project > div {
+    padding: 22px 20px 14px;
+  }
+
+  .project .stage {
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  }
+
+  .project .stage:focus-visible {
+    outline-offset: -4px;
   }
 }
 
